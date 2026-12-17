@@ -21,10 +21,10 @@ export class OrdersService {
   ) {}
 
   // Gọi Product Service (BTH3) lấy thông tin sản phẩm
-  private async getProduct(productId: number) {
-    const res = await fetch(`${PRODUCT_SERVICE_URL}/products/${productId}`).catch(
-      () => null,
-    );
+    private async getProduct(productId: number, auth: string) {
+    const res = await fetch(`${PRODUCT_SERVICE_URL}/products/${productId}`, {
+      headers: { Authorization: auth },
+    }).catch(() => null);
     if (!res) {
       throw new ServiceUnavailableException(
         'Không kết nối được Product Service (cổng 3001)',
@@ -57,13 +57,13 @@ export class OrdersService {
   }
 
   // POST /orders (kiểm tra tồn kho trước khi tạo)
-  async create(dto: CreateOrderDto) {
+  async create(dto: CreateOrderDto, auth: string) {
     const requested = dto.items ?? [];
 
     // Bước 1: kiểm tra tồn kho tất cả mặt hàng trước khi tạo gì cả
     const checked: { product: any; quantity: number }[] = [];
     for (const it of requested) {
-      const product = await this.getProduct(it.productId);
+      const product = await this.getProduct(it.productId, auth);
       if (Number(product.quantity) < it.quantity) {
         throw new BadRequestException(
           `Sản phẩm "${product.name}" chỉ còn ${product.quantity}, không đủ ${it.quantity}`,

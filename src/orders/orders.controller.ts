@@ -1,6 +1,6 @@
 import {
   Controller, Get, Post, Put, Delete,
-  Body, Param, ParseIntPipe, UseGuards,
+  Body, Param, ParseIntPipe, UseGuards, Headers,
 } from '@nestjs/common';
 import { OrdersService } from './orders.service';
 import { CreateOrderDto } from './dto/create-order.dto';
@@ -22,9 +22,9 @@ export class OrdersController {
     return this.ordersService.findOne(id);
   }
 
-  @Post()
-  create(@Body() dto: CreateOrderDto) {
-    return this.ordersService.create(dto);
+   @Post()
+  create(@Body() dto: CreateOrderDto, @Headers('authorization') auth: string) {
+    return this.ordersService.create(dto, auth);
   }
 
   @Put(':id')

@@ -8,6 +8,7 @@ async function bootstrap() {
     instrument: ObserveInstrument,
   });
   app.useGlobalPipes(new ValidationPipe());
+  app.enableCors();
   await app.listen(3002);
   console.log('Order Service đang chạy tại: http://localhost:3002');
 }
